@@ -18,6 +18,11 @@ public class PaymentHistoryService {
     @Transactional
     public void savePaymentHistory(PaymentCompletedEvent event) {
 
+        if (historyRepository.existsByPaymentId(event.getPaymentId())) {
+            log.info("[DB] 이미 처리된 결제 입니다. (paymentId = {} - 재처리 스킵 )", event.getPaymentId());
+            return;
+        }
+
         PaymentHistory paymentHistory = PaymentHistory.from(event);
 
         historyRepository.save(paymentHistory);
